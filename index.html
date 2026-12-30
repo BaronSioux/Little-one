@@ -11,7 +11,7 @@
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--desk:#191815}}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-body{margin:0;padding:18px 10px 40px;background:var(--desk);color:var(--ink);font:16px/28px "Courier Prime",Courier,monospace}
+body{margin:0;padding:18px 10px 40px;background:var(--desk);color:var(--ink);font:16px/28px "Kalam",cursive}
 main{max-width:660px;margin:0 auto}
 button,input,textarea{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0}
 button,.pick{cursor:pointer}
@@ -53,9 +53,70 @@ figcaption{font:400 17px/26px Kalam,cursive;color:var(--pen);padding-top:4px}
 #msg{color:#cfc5a8;text-align:center}
 [hidden]{display:none!important}
 #add,.x,#msg{display:none}
+
+/* Small interactive additions */
+#radio{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:20;width:190px;padding:12px;background:#25231e;color:#e7dec8;border:1px solid #a99a74;box-shadow:0 4px 18px #0008;font:13px/1.5 "Courier Prime",monospace}
+#radio .radio-head{font-weight:700;letter-spacing:1px;border-bottom:1px solid #8e8368;padding-bottom:6px;margin-bottom:8px}
+#radio .track{font-size:12px;color:#d0c5a9;min-height:34px;overflow-wrap:anywhere}
+#radio .controls{display:flex;align-items:center;gap:7px;margin:8px 0}
+#radio button{border:1px solid #a99a74;padding:3px 8px;color:#eee5d0;cursor:pointer}
+#radio button:hover{background:#554c3a}
+#radio input[type=range]{width:100%;accent-color:#c6b58a}
+#radio .radio-foot{font-size:10px;color:#b9ad91;letter-spacing:.5px}
+#radio-toggle{display:none}
+#lightbox{position:fixed;inset:0;z-index:50;background:#080807e8;display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+#lightbox.open{display:flex}
+#lightbox img{max-width:min(92vw,900px);max-height:88vh;object-fit:contain;box-shadow:0 8px 36px #000}
+#lightbox .close-hint{position:fixed;right:18px;top:14px;color:#eee;font:12px "Courier Prime",monospace}
+#face img,#pics img{cursor:zoom-in;transition:filter .2s ease,transform .2s ease}
+#face img:hover,#pics img:hover{filter:grayscale(.05) sepia(.12);transform:scale(1.015)}
+h2.fold-head{cursor:pointer;user-select:none;position:relative;padding-right:24px}
+h2.fold-head::after{content:"−";position:absolute;right:4px;top:3px;font:700 18px/24px "Courier Prime",monospace}
+h2.fold-head.is-closed::after{content:"+"}
+@media(max-width:900px){#radio{right:10px;top:auto;bottom:12px;transform:none;width:180px}}
+@media(max-width:520px){body{padding-bottom:150px}#radio{left:10px;right:10px;bottom:8px;top:auto;width:auto;display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 10px}#radio .radio-head{grid-column:1/-1;margin:0;padding-bottom:3px}#radio .track{min-height:0}#radio .controls{margin:0}#radio .radio-foot{display:none}}
+
+
+/* Opening dossier screen */
+#entry{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at center,#514b3e 0%,#25231f 72%);transition:opacity .65s ease,visibility .65s ease}
+#entry-card{position:relative;width:min(440px,100%);min-height:490px;padding:42px 34px 34px;background:linear-gradient(135deg,#e7dfc9,#cfc4a7);color:#2b251b;font-family:"Kalam",cursive;box-shadow:0 24px 70px #0009, inset 0 0 35px #8c795522;border:1px solid #a99d80;transform:perspective(1100px) rotateX(3deg);transition:transform .85s cubic-bezier(.2,.75,.2,1),opacity .55s ease}
+#entry-card:before{content:"";position:absolute;inset:12px;border:1px solid #665b463d;pointer-events:none}
+#entry-card:after{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(90deg,#554b39 0 2px,transparent 2px 5px);opacity:.45}
+#entry-kicker{font-size:12px;letter-spacing:.12em;text-align:center;border-bottom:1px solid #766a514f;padding:4px 0 13px}
+#entry-title{font-size:clamp(28px,7vw,39px);line-height:1.1;text-align:center;margin:42px 0 8px;font-weight:700;letter-spacing:.04em}
+#entry-subtitle{text-align:center;font-size:12px;letter-spacing:.12em;margin:0 0 35px}
+#entry-rule{height:1px;background:#766a5166;margin:0 12px 25px}
+#entry-meta{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px;font-size:12px;line-height:1.6}
+#entry-meta strong{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#74664d}
+#entry-stamp{position:absolute;right:31px;bottom:106px;border:3px double #873e32;color:#873e32;padding:7px 10px;font-size:12px;font-weight:700;letter-spacing:.12em;transform:rotate(-11deg);opacity:.85}
+#entry-open{display:block;margin:42px auto 0;padding:11px 23px;border:1px solid #403a2c;background:#393629;color:#eee6d2;font-family:"Kalam",cursive;font-size:15px;font-weight:700;letter-spacing:.08em;box-shadow:3px 4px 0 #8e8269;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+#entry-open:hover{background:#514a37;transform:translate(1px,1px);box-shadow:2px 3px 0 #8e8269}
+#entry.opening{opacity:0;visibility:hidden;pointer-events:none}
+#entry.opening #entry-card{transform:perspective(1100px) rotateY(-24deg) rotateX(7deg) translateX(35%) scale(.88);opacity:0}
+@media(max-width:520px){#entry-card{min-height:455px;padding:36px 27px 28px}#entry-title{margin-top:34px}#entry-stamp{bottom:98px}}
+@media(prefers-reduced-motion:reduce){#entry,#entry-card,#entry-open{transition:none}}
+
 </style>
 </head>
 <body>
+
+<section id="entry" aria-label="Case file entry">
+  <div id="entry-card">
+    <div id="entry-kicker">FIELD INVESTIGATION / RESTRICTED ACCESS</div>
+    <h1 id="entry-title">CASE FILE</h1>
+    <p id="entry-subtitle">SUBJECT OF INTEREST · LITTLE ONE</p>
+    <div id="entry-rule"></div>
+    <div id="entry-meta">
+      <div><strong>Classification</strong>Confidential</div>
+      <div><strong>File reference</strong>LO / RAD-7B</div>
+      <div><strong>Department</strong>Field Investigation</div>
+      <div><strong>Record status</strong>Active</div>
+    </div>
+    <div id="entry-stamp">EVIDENCE COPY</div>
+    <button type="button" id="entry-open">OPEN CASE FILE</button>
+  </div>
+</section>
+
 <main>
 <div id="wrap"><article id="sheet">
 <div>FIELD INVESTIGATION / SUBJECT OF INTEREST</div>
@@ -78,6 +139,24 @@ figcaption{font:400 17px/26px Kalam,cursive;color:var(--pen);padding-top:4px}
 </form>
 <div id="log"></div>
 </article></div>
+
+<aside id="radio" aria-label="Archive radio">
+  <div class="radio-head">▣ ARCHIVE RADIO</div>
+  <div class="track" id="trackName">NO SIGNAL SELECTED</div>
+  <div class="controls">
+    <button type="button" id="radioPlay" aria-label="Play music">PLAY</button>
+    <button type="button" id="radioMute" aria-label="Mute music">MUTE</button>
+  </div>
+  <label class="radio-foot" for="radioVolume">VOLUME</label>
+  <input id="radioVolume" type="range" min="0" max="1" step="0.01" value="0.55">
+  <div class="radio-foot">RANDOM CHANNEL / 50 · 25 · 25</div>
+  <audio id="archiveAudio" preload="none"></audio>
+</aside>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph preview">
+  <span class="close-hint">CLICK ANYWHERE OR PRESS ESC TO CLOSE</span>
+  <img id="lightboxImage" alt="Enlarged case photograph">
+</div>
+
 <p id="msg" role="status">digging out the files...</p>
 </main>
 <script>
@@ -181,5 +260,156 @@ document.querySelectorAll(".pick").forEach(p=>p.hidden=true);
   if(store){document.querySelectorAll(".pick").forEach(p=>p.hidden=false);pics()}
 })();
 </script>
+
+<script>
+(()=>{
+  const audio=document.getElementById("archiveAudio");
+  const play=document.getElementById("radioPlay");
+  const mute=document.getElementById("radioMute");
+  const trackName=document.getElementById("trackName");
+  const volume=document.getElementById("radioVolume");
+  // Put these files in a folder named "music" beside index.html.
+  const tracks=[
+    {name:"JAGWAR TWIN — HAPPY FACE",src:"music/happy-face.mp3",weight:50},
+    {name:"RADIOHEAD — JIGSAW FALLING INTO PLACE",src:"music/jigsaw-falling-into-place.mp3",weight:25},
+    {name:"MOTHER MOTHER — HAYLOFT",src:"music/hayloft.mp3",weight:25}
+  ];
+  let current=-1;
+  function chooseTrack(){
+    const roll=Math.random()*100;
+    let total=0;
+    for(let i=0;i<tracks.length;i++){total+=tracks[i].weight;if(roll<total)return i}
+    return 0;
+  }
+  function loadTrack(index){
+    current=index;
+    audio.src=tracks[index].src;
+    trackName.textContent=tracks[index].name;
+  }
+  async function start(){
+    if(current<0)loadTrack(chooseTrack());
+    try{
+      await audio.play();
+      play.textContent="PAUSE";
+      play.setAttribute("aria-label","Pause music");
+    }catch(error){
+      if(error && error.name==="NotAllowedError"){
+        trackName.textContent=tracks[current].name+" — PRESS PLAY TO START";
+      }else{
+        trackName.textContent="AUDIO FILE NOT FOUND — CHECK MUSIC FOLDER";
+      }
+      play.textContent="PLAY";
+      play.setAttribute("aria-label","Play music");
+    }
+  }
+  play.addEventListener("click",()=>{
+    if(!audio.paused){
+      audio.pause();
+      play.textContent="PLAY";
+      play.setAttribute("aria-label","Play music");
+    }else start();
+  });
+  mute.addEventListener("click",()=>{
+    audio.muted=!audio.muted;
+    mute.textContent=audio.muted?"UNMUTE":"MUTE";
+    mute.setAttribute("aria-label",audio.muted?"Unmute music":"Mute music");
+  });
+  audio.addEventListener("ended",()=>{loadTrack(chooseTrack());start()});
+  audio.addEventListener("error",()=>{
+    play.textContent="PLAY";
+    trackName.textContent="AUDIO FILE NOT FOUND — CHECK MUSIC FOLDER";
+  });
+  volume.addEventListener("input",()=>audio.volume=Number(volume.value));
+  audio.volume=Number(volume.value);
+
+  // A short, synthesized paper shuffle and file thump; no extra sound file required.
+  function playFileOpeningSfx(){
+    const AudioContext=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContext)return;
+    try{
+      const ctx=new AudioContext();
+      const now=ctx.currentTime;
+      const length=Math.floor(ctx.sampleRate*.42);
+      const buffer=ctx.createBuffer(1,length,ctx.sampleRate);
+      const data=buffer.getChannelData(0);
+      for(let i=0;i<length;i++){
+        const fade=1-i/length;
+        data[i]=(Math.random()*2-1)*fade;
+      }
+      const noise=ctx.createBufferSource();
+      noise.buffer=buffer;
+      const filter=ctx.createBiquadFilter();
+      filter.type="lowpass";
+      filter.frequency.setValueAtTime(1500,now);
+      filter.frequency.exponentialRampToValueAtTime(420,now+.36);
+      const rustle=ctx.createGain();
+      rustle.gain.setValueAtTime(.0001,now);
+      rustle.gain.exponentialRampToValueAtTime(.13,now+.035);
+      rustle.gain.exponentialRampToValueAtTime(.0001,now+.4);
+      noise.connect(filter).connect(rustle).connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now+.42);
+
+      const thump=ctx.createOscillator();
+      const thumpGain=ctx.createGain();
+      thump.type="sine";
+      thump.frequency.setValueAtTime(105,now+.22);
+      thump.frequency.exponentialRampToValueAtTime(48,now+.38);
+      thumpGain.gain.setValueAtTime(.0001,now+.22);
+      thumpGain.gain.exponentialRampToValueAtTime(.19,now+.235);
+      thumpGain.gain.exponentialRampToValueAtTime(.0001,now+.43);
+      thump.connect(thumpGain).connect(ctx.destination);
+      thump.start(now+.22);
+      thump.stop(now+.44);
+      window.setTimeout(()=>ctx.close(),900);
+    }catch(error){}
+  }
+
+  // The entry-page click is the visitor interaction that permits audio playback.
+  const entry=document.getElementById("entry");
+  const entryOpen=document.getElementById("entry-open");
+  entryOpen.addEventListener("click",()=>{
+    playFileOpeningSfx();
+    start();
+    entry.classList.add("opening");
+    window.setTimeout(()=>entry.remove(),900);
+  });
+
+  // Click any case photograph to inspect it at a larger size.
+  const lightbox=document.getElementById("lightbox");
+  const lightboxImage=document.getElementById("lightboxImage");
+  document.addEventListener("click",event=>{
+    const img=event.target.closest("#face img, #pics img");
+    if(img){lightboxImage.src=img.src;lightbox.classList.add("open");}
+  });
+  lightbox.addEventListener("click",()=>lightbox.classList.remove("open"));
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape")lightbox.classList.remove("open");
+  });
+
+  // Fold/unfold each dossier section without changing its contents.
+  document.querySelectorAll("#sheet h2").forEach(heading=>{
+    heading.classList.add("fold-head");
+    heading.tabIndex=0;
+    heading.setAttribute("role","button");
+    heading.setAttribute("aria-expanded","true");
+    function toggle(){
+      const closing=heading.getAttribute("aria-expanded")==="true";
+      let sibling=heading.nextElementSibling;
+      while(sibling && sibling.tagName!=="H2"){
+        sibling.hidden=closing;
+        sibling=sibling.nextElementSibling;
+      }
+      heading.setAttribute("aria-expanded",String(!closing));
+      heading.classList.toggle("is-closed",closing);
+    }
+    heading.addEventListener("click",toggle);
+    heading.addEventListener("keydown",event=>{
+      if(event.key==="Enter"||event.key===" "){event.preventDefault();toggle()}
+    });
+  });
+})();
+</script>
+
 </body>
 </html>
