@@ -157,7 +157,7 @@ body:not(.editing) .pick{display:none!important}
 <label>Username<input id="u" autocomplete="username" required></label>
 <label>Password<input id="p" type="password" autocomplete="current-password" minlength="8" required></label>
 <label id="tok-row">GitHub token (only once)<input id="t" type="password" autocomplete="off"></label>
-<button>unlock</button><button type="button" id="cancel">cancel</button><button type="button" id="forget">set up again</button>
+<button>unlock</button><button type="button" id="cancel">cancel</button>
 <div id="login-err" role="alert"></div>
 </form></dialog>
 <aside id="radio" aria-label="Archive radio">
@@ -191,7 +191,7 @@ const clone=()=>({chars:[...DATA.chars],events:[...DATA.events],photos:[...DATA.
 const use_=c=>{state=c;Object.assign(IMG,...Object.entries(c.img).filter(([k])=>!IMG[k]).map(([k,v])=>({[k]:v})))};
 const gh=async(path,opt={})=>{
   const r=await fetch(REPO+path,{cache:"no-store",...opt,headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
-  if(!r.ok)throw Object.assign(new Error("GitHub "+r.status),{status:r.status});
+  if(!r.ok)throw Object.assign(new Error("GitHub "+r.status+": "+((await r.json().catch(()=>({}))).message||"")),{status:r.status});
   return r.json();
 };
 const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(",")[1]);f.readAsDataURL(blob)});
@@ -253,13 +253,12 @@ addEventListener("DOMContentLoaded",()=>{
   Object.values(els).forEach(e=>e.readOnly=true);document.fonts.ready.then(()=>fill());
   // The token box only appears when the address ends in #setup.
   const mode=()=>{const owner=location.hash==="#setup",saved=!!localStorage.getItem(LOCK);
-    $("tok-row").hidden=!owner||saved;$("forget").hidden=!owner||!saved;
+    $("tok-row").hidden=!owner||saved;
     $("login-title").textContent="OWNER ACCESS ONLY";err.textContent=""};
   $("pencil").onclick=()=>{
     if(document.body.classList.contains("editing")){document.activeElement.blur();queue.then(()=>location.reload());return}
     mode();dlg.showModal();
   };
-  $("forget").onclick=()=>{localStorage.removeItem(LOCK);mode()};
   $("cancel").onclick=()=>dlg.close();
   $("login-form").onsubmit=async e=>{
     e.preventDefault();err.textContent="checking...";
@@ -281,7 +280,11 @@ addEventListener("DOMContentLoaded",()=>{
         localStorage.setItem(LOCK,JSON.stringify(out));
       }
       $("login-form").reset();dlg.close();
-    }catch(x){token="";err.textContent="couldn't open: "+x.message+". check the token and your internet."}
+    }catch(x){
+      token="";
+      if(saved&&x.status===401){localStorage.removeItem(LOCK);err.textContent="token expired or deleted. open the #setup link and add a new one.";return}
+      err.textContent="couldn't open: "+x.message+". check the token and your internet.";
+    }
   };
 });
 </script>
@@ -293,7 +296,7 @@ const els={},say=t=>$("msg").textContent=t;
 const make=(tag,props)=>Object.assign(document.createElement(tag),props);
 const grow=t=>{if(t.tagName==="TEXTAREA"){t.style.height="auto";t.style.height=t.scrollHeight+"px"}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function write(job){queue=queue.then(job).then(()=>say("saved.")).catch(()=>say("couldn't save that. check your internet or token and try again."))}
+function write(job){queue=queue.then(job).then(()=>say("saved.")).catch(e=>say("couldn't save that. "+e.message))}
 const save=(id,v)=>{vals[id]=v;return db.doc("chars/"+id).set({v})};
 [["name","Name"],["real","Real name"],["variant","Variant"],["species","Species"],["age","Age"],["height","Height"],["weight","Weight"],["fat","Body fat"],["status","Status"],["lore","Background","what is known..."],["pers","Behavioural profile","how he acts..."],["notes","Investigator's notes","observations..."],["noted","Noticeable things","things worth knowing..."],["inv","Carrying","one thing per line..."]].forEach(([k,label,ph])=>{
   const el=make(ph?"textarea":"input",{placeholder:ph||"",disabled:true,ariaLabel:label});els[k]=el;
