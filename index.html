@@ -420,7 +420,7 @@ document.querySelectorAll(".pick").forEach(p=>p.hidden=true);
     picks.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
   }
   async function start(){
-    if(current<0)loadTrack(0);
+    if(current<0)loadTrack(Math.random()<0.5?0:1); // 50/50: Happy Face or Hayloft
     try{
       await audio.play();
       play.textContent="PAUSE";
