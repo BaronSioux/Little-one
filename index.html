@@ -107,6 +107,8 @@ body:not(.editing) .pick{display:none!important}
 #login::backdrop{background:#000a}
 #login label{display:block;margin-top:10px}#login input{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #6d6248;background:transparent;font:inherit;color:inherit}
 #login button{margin:14px 10px 0 0;padding:3px 10px;border:1px solid #2b251b}
+.cap{display:none;width:100%;box-sizing:border-box;margin-top:4px;border:0;border-bottom:1px dashed #6d6248;background:transparent;font:400 17px/26px Kalam,cursive;color:var(--pen);text-align:center}
+body.editing .cap{display:block}body.editing #pics figcaption{display:none}
 </style>
 </head>
 <body>
@@ -187,6 +189,10 @@ const DATA={"chars":[{"id":"rad_inv","v":"Wooden cross, \"The Mother\" carved in
 // Edit mode: saves straight to the GitHub repo.
 const REPO="https://api.github.com/repos/BaronSioux/Little-one",LOCK="little-one-lock";
 let token="",sha=null,state=null;const listeners={};
+document.addEventListener("error",e=>{
+  const i=e.target,m=i.tagName==="IMG"&&!i.src.startsWith("https://raw.")&&/\/images\/(p\w+\.jpg)$/.exec(i.src);
+  if(m)i.src="https://raw.githubusercontent.com/BaronSioux/Little-one/HEAD/images/"+m[1];
+},true);
 const clone=()=>({chars:[...DATA.chars],events:[...DATA.events],photos:[...DATA.photos],img:{}});
 const use_=c=>{state=c;Object.assign(IMG,...Object.entries(c.img).filter(([k])=>!IMG[k]).map(([k,v])=>({[k]:v})))};
 const gh=async(path,opt={})=>{
@@ -320,10 +326,19 @@ function fill(){
   $("face").replaceChildren(id?make("img",{src:IMG[id],alt:"Main photo"}):make("div",{className:"blank",textContent:"no photo yet"}));
 }
 function pics(){
+  const on=document.activeElement,keep=on&&on.className==="cap"?{id:on.dataset.id,v:on.value}:null;
+  if(keep)queueMicrotask(()=>{const t=document.querySelector('.cap[data-id="'+keep.id+'"]');if(t){t.value=keep.v;t.focus()}});
   const list=photos.filter(p=>p.c===cur).sort((a,b)=>a.ts-b.ts);
   $("pics").replaceChildren(...list.map(p=>{
     const f=make("figure");f.append(make("img",{src:IMG[p.a],alt:p.cap||"Photo"}));
     if(p.cap)f.append(make("figcaption",{textContent:p.cap}));
+    if(store){
+      const t=make("input",{className:"cap",value:p.cap||"",placeholder:"add a caption",ariaLabel:"Caption"});
+      t.dataset.id=p.id;
+      t.onblur=()=>{const cap=t.value.trim();if(cap!==(p.cap||""))write(()=>db.doc("photos/"+p.id).set({c:p.c,a:p.a,ts:p.ts,cap}))};
+      t.onkeydown=e=>{if(e.key==="Enter")t.blur()};
+      f.append(t);
+    }
     if(store)f.append(remover("remove",async()=>{await db.doc("photos/"+p.id).delete();await store.delete(p.a)}));
     return f;
   }));
