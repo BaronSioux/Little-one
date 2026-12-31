@@ -63,6 +63,8 @@ figcaption{font:400 17px/26px Kalam,cursive;color:var(--pen);padding-top:4px}
 #radio button:hover{background:#554c3a}
 #radio input[type=range]{width:100%;accent-color:#c6b58a}
 #radio .radio-foot{font-size:10px;color:#b9ad91;letter-spacing:.5px}
+#radio .picker{display:grid;gap:5px;margin-top:6px}
+#radio .picker button[aria-pressed="true"]{background:#c6b58a;color:#25231e;font-weight:700}
 #radio-toggle{display:none}
 #lightbox{position:fixed;inset:0;z-index:50;background:#080807e8;display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
 #lightbox.open{display:flex}
@@ -74,7 +76,7 @@ h2.fold-head{cursor:pointer;user-select:none;position:relative;padding-right:24p
 h2.fold-head::after{content:"−";position:absolute;right:4px;top:3px;font:700 18px/24px "Courier Prime",monospace}
 h2.fold-head.is-closed::after{content:"+"}
 @media(max-width:900px){#radio{right:10px;top:auto;bottom:12px;transform:none;width:180px}}
-@media(max-width:520px){body{padding-bottom:150px}#radio{left:10px;right:10px;bottom:8px;top:auto;width:auto;display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 10px}#radio .radio-head{grid-column:1/-1;margin:0;padding-bottom:3px}#radio .track{min-height:0}#radio .controls{margin:0}#radio .radio-foot{display:none}}
+@media(max-width:520px){body{padding-bottom:190px}#radio{left:10px;right:10px;bottom:8px;top:auto;width:auto;display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 10px}#radio .radio-head{grid-column:1/-1;margin:0;padding-bottom:3px}#radio .track{min-height:0}#radio .controls{margin:0}#radio .picker{grid-column:1/-1;grid-template-columns:1fr 1fr;margin:0}#radio .radio-foot{display:none}}
 
 
 /* Opening dossier screen */
@@ -143,14 +145,17 @@ h2.fold-head.is-closed::after{content:"+"}
 <aside id="radio" aria-label="Archive radio">
   <div class="radio-head">▣ ARCHIVE RADIO</div>
   <div class="track" id="trackName">NO SIGNAL SELECTED</div>
+  <div class="picker" role="group" aria-label="Choose song">
+    <button type="button" data-track="0" aria-pressed="true">HAPPY FACE</button>
+    <button type="button" data-track="1" aria-pressed="false">HAYLOFT</button>
+  </div>
   <div class="controls">
     <button type="button" id="radioPlay" aria-label="Play music">PLAY</button>
     <button type="button" id="radioMute" aria-label="Mute music">MUTE</button>
   </div>
   <label class="radio-foot" for="radioVolume">VOLUME</label>
   <input id="radioVolume" type="range" min="0" max="1" step="0.01" value="0.55">
-  <div class="radio-foot">RANDOM CHANNEL / 50 · 25 · 25</div>
-  <audio id="archiveAudio" preload="none"></audio>
+  <audio id="archiveAudio" preload="none" loop></audio>
 </aside>
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph preview">
   <span class="close-hint">CLICK ANYWHERE OR PRESS ESC TO CLOSE</span>
@@ -270,29 +275,25 @@ document.querySelectorAll(".pick").forEach(p=>p.hidden=true);
   const volume=document.getElementById("radioVolume");
   // Put these files in a folder named "music" beside index.html.
   const tracks=[
-    {name:"JAGWAR TWIN — HAPPY FACE",src:"music/happy-face.mp3",weight:50},
-    {name:"RADIOHEAD — JIGSAW FALLING INTO PLACE",src:"music/jigsaw-falling-into-place.mp3",weight:25},
-    {name:"MOTHER MOTHER — HAYLOFT",src:"music/hayloft.mp3",weight:25}
+    {name:"JAGWAR TWIN — HAPPY FACE",src:"music/happy-face.mp3"},
+    {name:"MOTHER MOTHER — HAYLOFT",src:"music/hayloft.mp3"}
   ];
+  const picks=document.querySelectorAll("#radio .picker button");
   let current=-1;
-  function chooseTrack(){
-    const roll=Math.random()*100;
-    let total=0;
-    for(let i=0;i<tracks.length;i++){total+=tracks[i].weight;if(roll<total)return i}
-    return 0;
-  }
   function loadTrack(index){
     current=index;
     audio.src=tracks[index].src;
     trackName.textContent=tracks[index].name;
+    picks.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
   }
   async function start(){
-    if(current<0)loadTrack(chooseTrack());
+    if(current<0)loadTrack(0);
     try{
       await audio.play();
       play.textContent="PAUSE";
       play.setAttribute("aria-label","Pause music");
     }catch(error){
+      if(error && error.name==="AbortError")return;
       if(error && error.name==="NotAllowedError"){
         trackName.textContent=tracks[current].name+" — PRESS PLAY TO START";
       }else{
@@ -314,7 +315,10 @@ document.querySelectorAll(".pick").forEach(p=>p.hidden=true);
     mute.textContent=audio.muted?"UNMUTE":"MUTE";
     mute.setAttribute("aria-label",audio.muted?"Unmute music":"Mute music");
   });
-  audio.addEventListener("ended",()=>{loadTrack(chooseTrack());start()});
+  picks.forEach((b,i)=>b.addEventListener("click",()=>{
+    if(i!==current||audio.error)loadTrack(i);
+    start();
+  }));
   audio.addEventListener("error",()=>{
     play.textContent="PLAY";
     trackName.textContent="AUDIO FILE NOT FOUND — CHECK MUSIC FOLDER";
